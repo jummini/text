@@ -1,0 +1,182 @@
+<script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.7.8/handlebars.min.js"></script>
+
+<script type="text/x-handlebars-template" id="reply-list-template">
+{{#each .}}  
+<div class="replyLi" >
+   <div class="user-block">
+      <img src="/member/getPicture?id={{replyer}}" class="img-circle img-bordered-sm"/>
+    </div>   
+   <div class="timeline-item" >
+        <span class="time">
+          <i class="fa fa-clock"></i>{{regdate}}
+          {{#visibleByLoginCheck '[[${session.loginUser.id}]]' replyer}}
+          <a class="btn btn-primary btn-xs {{rno}}-a" id="modifyReplyBtn" data-rno={{rno}} onclick="replyModifyModal_go('{{rno}}');"
+             data-replyer={{replyer}} data-toggle="modal" data-target="#modifyModal">Modify</a>
+             {{/visibleByLoginCheck}}
+        </span>
+   
+        <h3 class="timeline-header"><strong style="display:none;">{{rno}}</strong>{{replyer}}</h3>
+        <div class="timeline-body" id="{{rno}}-replytext">{{replytext}} </div>
+   </div>
+</div>
+
+{{/each}}
+</script>
+
+<script type="text/x-handlebars-template"  id="reply-pagination-template" >
+   <li class="page-item">
+      <a class="page-link" href="{{goPage 1}}">
+         <i class="fas fa-angle-double-left"></i>
+      </a>
+   </li>
+   <li class="page-item">
+    <a class="page-link" th:href="{{#if prev}}{{goPage prevPageNum}}{{else}}{{goPage command.page}}{{/if}}">
+      <i class="fas fa-angle-left"></i>
+    </a>
+   </li>
+   {{#each pageNum}}
+   <li class="paginate_button page-item {{signAction this}}" >
+    <a href="{{goPage_this}}" aria-controls="example2" data-dt-idx="1" tabindex="0" class="page-link">{{this}}</a>
+   </li>
+   {{/each}}
+</script>
+<script>
+    Handlebars.registerHelper({
+      "goPage":function(pageNum){
+         return 'javascript:getPage("[[@{/reply/list(bno=${board.bno})}]]&page='+pageNum+'",'+pageNum+');';
+      },
+      "signActive":function(pageMaker){
+        if(pageNum ==currentPage) return 'active';
+      },
+      "visibleByLoginCheck":function(loginUser, replyer, options){
+        return (loginUser ==replyer) ? options.fn(this) : options.inverse(this);
+      }
+    });
+  
+</script>
+
+
+<script>
+  var reply_list_func = Handlebars.compile($("#reply-list-template").html());
+  var pagination_func = Handlebars.compile($("#reply-pagination-template").html());
+
+  var currentPage = 1;
+
+  getPage('[[@{/reply/list(bno=${board.bno})}]]&page='+currentPage,currentPage);
+
+  function getPage(pageInfo, page) {
+
+    $.ajax({
+      url: pageInfo,
+      method: "get",
+      success: function (data) {
+        // console.log(data);
+        $('.replyLi').remove();
+
+        if (data.replyList.length < 1) return;
+
+        let reply_list_html = reply_list_func(data.replyList);
+        $('#repliesDiv').after(reply_list_html);
+
+        if(page) currentPage = page;
+        let pageMaker = data.pageMaker;
+
+        var pageNumArray = new Array(pageMaker.endPage - pageMaker.startPage + 1);
+        for (var i = pageMaker.startPage; i < pageMaker.endPage + 1; i++) {
+          pageNumArray[i - pageMaker.startPage] = i;
+        }
+
+        pageMaker.pageNum = pageNumArray;
+        pageMaker.prevPageNum = pageMaker.startPage - 1;
+        pageMaker.nextPageNum = pageMaker.endPage + 1;
+
+        var pagination_html = pagination_func(data.pageMaker);
+        $("#pagination").html(pagination_html);
+      },
+      error: function (error) {
+        alert("서버장애로 인해 댓글을 표시할 수 없습니다.");
+      }
+    });
+
+  }
+</script>
+
+
+<script>
+  function replyRegist_go(){
+    var replytext=$('#newReplyText').val();
+    // alert("click");
+
+    if(!replytext) {
+      alert("등록하실 댓글을 입력하세요.");
+      $('#newReplyText').focus();
+      return;
+    }
+  }
+</script>
+
+<script>
+  function replyModifyModal_go(rno){
+    // alert(rno);
+    $('div#modifyModal div.modal-body #replytext').val($('div#'+rno+'-replytext').text());
+    $('div#modifyModal div.modal-header h4.modal-title')
+  }
+
+  function replyModify_go(){
+    // alert(".");
+    var rno = $('div#modifyModal h4.modal-title').text();
+    var replytext = $('div#modifyModal #replytext').val();
+
+    var sendData = {
+      "rno": rno,
+      "replytext": replytext
+    }
+
+    // alert(JSON.stringify(sendData));
+    $.ajax({
+      url: "[[@{/reply/modify}]]",
+      method:"PATCH",
+      data: JSON.stringify(sendData),
+      contentType: "application/json",
+      headers: {
+        "X-HTTP-Method-Override": "PATCH"
+      },
+      success: function (result) {
+        alert("수정되었습니다.");
+        getPage("[[@{/}]]reply/list?bno=[[${board.bno}]]&page="+ currentPage);
+      },
+      error:function(error){
+        alert("서버장애로 댓글 수정이 불가합니다.");
+      },
+      complete: function(){
+        $('#modifyModal').modal('hide');
+      }
+    });
+  }
+</script>
+
+<script>
+  function replyRemove_go(){
+    // alert("click");
+    var rno=$('h4.modal-title').text();
+
+    $.ajax({
+      url: "[[@{/}]]reply/remove?rno="+rno+"&page="+currentPage+"&bno=[[${board.bno}]]",
+      type:"delete",
+      headers: {
+        "X-HTTP-Method-Override": "DELETE"
+      },
+      success: function (page) {
+        alert("삭제되었습니다.");
+        getPage("[[@{/reply/list(bno=${board.bno})}]]&page="+ page);
+        currentPage=page;
+      },
+      error:function(error){
+        alert("서버장애로 인해 삭제가 불가합니다.");
+      },
+      complete: function(){
+        $('#modifyModal').modal('hide');
+      }
+    });
+  }
+</script>

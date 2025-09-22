@@ -1,0 +1,17 @@
+<!DOCTYPE configuration PUBLIC "-//mybatis.org//DTD Config 3.0//EN" "https://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+
+    <typeAliases>
+        <typeAlias type="java.lang.String" alias="str" />
+        <typeAlias type="java.lang.Integer" alias="int" />
+
+        <typeAlias type="com.spring.application.dto.NoticeVO" alias="notice" />
+        <typeAlias type="com.spring.application.dto.MemberVO" alias="member" />
+        <typeAlias type="com.spring.application.dto.MenuVO" alias="menu" />
+        <typeAlias type="com.spring.application.dto.BoardVO" alias="board" />
+        <typeAlias type="com.spring.application.dto.ReplyVO" alias="reply" />
+        <typeAlias type="com.spring.application.dto.PdsVO" alias="pds" />
+        <typeAlias type="com.spring.application.dto.AttachVO" alias="attach" />
+
+    </typeAliases>
+</configuration>

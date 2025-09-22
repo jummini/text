@@ -1,0 +1,146 @@
+<th:block th:insert="~{modules/header}" />
+
+<div>
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row md-2">
+                <div class="col-sm-6">
+                    <h1>상세페이지</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item">
+                            <a href="#">
+                                <i class="fa fa-dashboard">회원관리</i>
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item active">
+                            상세보기
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Main content -->
+    <section class="content register-page">
+        <div class="register-box">
+            <div class="register-card-header">
+                <h1 class="text-center">회원 상세보기</h1>
+            </div>
+            <div class="register-card-body">
+                <div class="row" style="height:200px;">
+                    <div class="mailbox-attachments clearfix col-md-12" style="text-align: center;">
+                        <div class="manPicture" id="pictureView" th:data-id="${member.id}"
+                            style="border: 1px solid green; height: 200px; width: 140px; margin: 0 auto;"></div>
+                    </div>
+                </div>
+                <br />
+                <div class="form-group row">
+                    <label for="inputEmail3" class="col-sm-3 control-label text-right">아이디</label>
+
+                    <div class="col-sm-9">
+                        <input name="id" th:value="${member.id}" type="text" class="form-control" id="inputEmail3" readonly>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label for="inputPassword3" class="col-sm-3 control-label text-right">패스워드</label>
+
+                    <div class="col-sm-9">
+                        <input name="pwd" th:value="${member.pwd}" type="password" class="form-control" id="inputPassword3" readonly>
+                    </div>
+                </div>
+
+                <div class="form-group row">
+                    <label for="inputPassword3" class="col-sm-3 control-label text-right">이 름</label>
+
+                    <div class="col-sm-9">
+                        <input name="name" th:value="${member.name}" type="text" class="form-control" id="inputPassword3" readonly>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label for="inputPassword3" class="col-sm-3 control-label text-right">주 소</label>
+
+                    <div class="col-sm-9">
+                        <input name="address" th:value="${member.address}" type="text" class="form-control" id="inputPassword3" readonly>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label for="inputPassword3" class="col-sm-3 control-label text-right">권 한</label>
+
+                    <div class="col-sm-9 ">
+                        <div class="row">
+                            <div class="custom-control custom-radio">
+                                <input name="authorities" type="radio" class="custom-control-input" id="ROLE_USER"
+                                disabled th:checked="${member.authorities eq 'ROLE_USER'}">
+                                <label for="ROLE_USER" class="custom-control-label">사용자</label>
+                            </div>
+                            &nbsp;&nbsp; &nbsp;&nbsp;
+                            <div class="custom-control custom-radio">
+                                <input name="authorities" type="radio" class="custom-control-input" id="ROLE_MANAGER"
+                                disabled th:checked="${member.authorities eq 'ROLE_MANAGER'}">
+                                <label for="ROLE_MANAGER" class="custom-control-label">운영자</label>
+                            </div>
+                            &nbsp;&nbsp;&nbsp;&nbsp;
+                            <div class="custom-control custom-radio">
+                                <input name="authorities" type="radio" class="custom-control-input" id="ROLE_ADMIN"
+                                disabled th:checked="${member.authorities eq 'ROLE_ADMIN'}">
+                                <label for="ROLE_ADMIN" class="custom-control-label">관리자</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group row">
+                    <label for="inputPassword3" class="col-sm-3 control-label text-right">이메일</label>
+
+                    <div class="col-sm-9">
+                        <input name="email" th:value="${member.email}" type="email" class="form-control" id="inputPassword3" readonly>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label for="inputPassword3" class="col-sm-3 control-label text-right">전화번호</label>
+                    <div class="col-sm-9">
+                        <input name="phone" th:value="${member.phone}" type="text" class="form-control" id="inputPassword3" readonly>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer" style="padding:5px 0;">
+                <div class="row">
+                    <th:block th:if="${member.register} eq ${session.loginUser.id} OR ${member.id eq session.loginUser.id}">
+                    <div class="col-sm-4 text-center">
+                        <button type="button"  th:onclick="|location.href='@{modifyForm(id=${member.id})}';|" id="modifyBtn" class="btn btn-warning ">
+                            수 정</button>
+                        </div>
+                        
+                    <div class="col-sm-4 text-center">
+                        <button type="button" th:onclick="remove_go();" id="deleteBtn" class="btn btn-danger">삭 제</button>
+                    </div>
+                    </th:block>
+
+                    <div class="col-sm-4 text-center">
+                        <button type="button" id="listBtn" onclick="CloseWindow();" class="btn btn-primary pull-right">닫
+                            기</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- /.content -->
+</div>
+<!-- /.content-wrapper -->
+<th:block th:insert="~{modules/common_js}" />
+
+<script>
+    MemberPictureThumb('[[@{/}]]');
+</script>
+<script>
+    function remove_go(){
+        // alert("click remove btn");
+        if(confirm("[[${member.id}]] 님을 정말 삭제하시겠습니까?")){
+            location.href='[[@{remove(id=${member.id})}]]';
+        };
+    }
+</script>
+<th:block th:insert="~{modules/footer}" />
